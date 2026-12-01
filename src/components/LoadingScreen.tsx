@@ -11,13 +11,21 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
 
   const realProgressRef = useRef(0);
 
-  // Real Asset Preloader (Astronaut model + Planet & Mountain layers)
+  // Real Asset Preloader (Astronaut + Murph's Bedroom GLBs + Planet & Mountain layers)
   useEffect(() => {
     let isCancelled = false;
 
     const preloadAll = async () => {
-      let modelPercent = 0;
+      let astronautPercent = 0;
+      let bedroomPercent = 0;
       let imagesPercent = 0;
+
+      const updateTotal = () => {
+        if (!isCancelled) {
+          realProgressRef.current =
+            astronautPercent * 0.65 + bedroomPercent * 0.20 + imagesPercent * 0.15;
+        }
+      };
 
       const images = [
         '/shapes/planet.png',
@@ -36,26 +44,32 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
               img.onload = () => {
                 loadedImages++;
                 imagesPercent = (loadedImages / images.length) * 100;
+                updateTotal();
                 resolve();
               };
               img.onerror = () => {
                 loadedImages++;
                 imagesPercent = (loadedImages / images.length) * 100;
+                updateTotal();
                 resolve();
               };
             })
         )
       );
 
-      const loadModelPromise = (async () => {
+      const streamModel = async (
+        url: string,
+        fallbackBytes: number,
+        onProgress: (pct: number) => void
+      ) => {
         try {
-          const response = await fetch('/models/astronaut.glb');
+          const response = await fetch(url);
           if (!response.body) {
-            modelPercent = 100;
+            onProgress(100);
             return;
           }
           const contentLength = response.headers.get('content-length');
-          const totalBytes = contentLength ? parseInt(contentLength, 10) : 46616640;
+          const totalBytes = contentLength ? parseInt(contentLength, 10) : fallbackBytes;
           const reader = response.body.getReader();
           let loadedBytes = 0;
 
@@ -63,19 +77,26 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
             const { done, value } = await reader.read();
             if (done || isCancelled) break;
             loadedBytes += value?.length || 0;
-            modelPercent = Math.min(100, (loadedBytes / totalBytes) * 100);
-            if (!isCancelled) {
-              realProgressRef.current = modelPercent * 0.85 + imagesPercent * 0.15;
-            }
+            onProgress(Math.min(100, (loadedBytes / totalBytes) * 100));
           }
-          modelPercent = 100;
+          onProgress(100);
         } catch (err) {
-          console.warn('Preload stream fallback:', err);
-          modelPercent = 100;
+          console.warn(`Preload stream fallback (${url}):`, err);
+          onProgress(100);
         }
-      })();
+      };
 
-      await Promise.all([loadImagesPromise, loadModelPromise]);
+      await Promise.all([
+        loadImagesPromise,
+        streamModel('/models/astronaut.glb', 21580712, (pct) => {
+          astronautPercent = pct;
+          updateTotal();
+        }),
+        streamModel('/models/murphs_bedroom.glb', 4531748, (pct) => {
+          bedroomPercent = pct;
+          updateTotal();
+        }),
+      ]);
       if (!isCancelled) {
         realProgressRef.current = 100;
       }

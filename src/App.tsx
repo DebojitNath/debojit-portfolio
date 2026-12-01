@@ -9,9 +9,7 @@ import BlackHoleScene from './components/BlackHoleScene';
 import EnduranceScene from './components/EnduranceScene';
 import MurphBedroomSingularity from './components/MurphBedroomSingularity';
 import { JourneyTimeline, JourneyMilestone } from './components/ui/journey-timeline';
-import { FlipWords } from './components/ui/flip-words';
-import { BlurRevealText } from './components/ui/blur-reveal-text';
-import { activeHeroCopy } from './content/heroCopy';
+import { HeroTypography } from './components/ui/hero-typography';
 import {
   Sparkles,
   Compass,
@@ -47,8 +45,8 @@ export default function App() {
   const heroGlow2Ref = useRef<HTMLDivElement>(null);
   const planetWrapRef = useRef<HTMLDivElement>(null);
   const heroBackdropRef = useRef<HTMLDivElement>(null);
-  const topLineWrapRef = useRef<HTMLSpanElement>(null);
-  const belowTextWrapRef = useRef<HTMLSpanElement>(null);
+  const topLineWrapRef = useRef<HTMLDivElement>(null);
+  const belowTextWrapRef = useRef<HTMLDivElement>(null);
   const astroWrapRef = useRef<HTMLDivElement>(null);
   const mountainOpacityRef = useRef<HTMLDivElement>(null);
   const mountainLayer3Ref = useRef<HTMLImageElement>(null);
@@ -594,88 +592,13 @@ export default function App() {
               <div className="w-full max-w-[1850px] mx-auto px-6 sm:px-10 md:px-14 lg:px-16 xl:px-20 2xl:px-24 pt-16 sm:pt-20 pb-20 sm:pb-28 my-auto relative z-20">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-center">
 
-                  {/* Left Column: Bold Headline (Below text slides left first; top line hooks behind) */}
-                  <div className="lg:col-span-7 xl:col-span-6 relative -mt-4 lg:-mt-6">
-                    <div className="flex flex-col items-start space-y-6 max-w-2xl xl:max-w-3xl relative">
-                      {/* Atmospheric contrast backing moves with the headline */}
-                      <div
-                        ref={heroBackdropRef}
-                        className="absolute -inset-x-8 -inset-y-10 rounded-3xl bg-radial from-black/75 via-black/35 to-transparent blur-2xl -z-10 pointer-events-none"
-                        style={{
-                          willChange: 'transform'
-                        }}
-                      />
-
-                      <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.08] font-sans">
-                        {/* Visually hidden sentence for screen readers */}
-                        <span className="sr-only">
-                          {activeHeroCopy.srText}
-                        </span>
-
-                        {/* Visual presentation */}
-                        <span aria-hidden="true">
-                          <span
-                            ref={topLineWrapRef}
-                            className="block"
-                            style={{
-                              willChange: 'transform'
-                            }}
-                          >
-                            <BlurRevealText
-                              text={activeHeroCopy.line1}
-                              show={!isLoading}
-                              baseDelayMs={80}
-                              stepDelayMs={36}
-                              className="drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]"
-                            />
-                          </span>
-                          <span
-                            ref={belowTextWrapRef}
-                            className="block"
-                            style={{
-                              willChange: 'transform'
-                            }}
-                          >
-                            <span className="block text-2xl sm:text-4xl md:text-5xl font-light text-slate-100 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] mt-2">
-                              <BlurRevealText
-                                text={activeHeroCopy.line2}
-                                show={!isLoading}
-                                baseDelayMs={380}
-                                stepDelayMs={30}
-                              />
-                            </span>
-
-                            {/* Animated Flip Words Pill in Fixed-Height Stage (Locks 'from India' firmly in place) */}
-                            <span
-                              className="flex items-center my-2 sm:my-3 h-12 sm:h-16 md:h-20 lg:h-[5.25rem]"
-                              style={{
-                                opacity: !isLoading ? 1 : 0,
-                                filter: !isLoading ? 'blur(0px)' : 'blur(14px)',
-                                transform: !isLoading ? 'translateY(0px) scale(1)' : 'translateY(10px) scale(0.97)',
-                                transition: 'opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) 460ms, filter 700ms cubic-bezier(0.22, 1, 0.36, 1) 460ms, transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 460ms',
-                              }}
-                            >
-                              <FlipWords
-                                words={activeHeroCopy.words}
-                                className="text-[clamp(1.05rem,4.5vw,1.75rem)] sm:text-4xl md:text-5xl lg:text-[3.5rem]"
-                              />
-                            </span>
-
-                            <span
-                              className="block text-3xl sm:text-5xl md:text-6xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-orange-300 via-rose-300 to-amber-200 drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)] mt-2"
-                              style={{
-                                opacity: !isLoading ? 1 : 0,
-                                filter: !isLoading ? 'blur(0px)' : 'blur(14px)',
-                                transform: !isLoading ? 'translateY(0px) scale(1)' : 'translateY(10px) scale(0.97)',
-                                transition: 'opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) 580ms, filter 700ms cubic-bezier(0.22, 1, 0.36, 1) 580ms, transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 580ms',
-                              }}
-                            >
-                              {activeHeroCopy.lastLine}
-                            </span>
-                          </span>
-                        </span>
-                      </h1>
-                    </div>
+                  {/* Left Column: Editorial Hero Typography */}
+                  <div className="lg:col-span-7 xl:col-span-6 relative -mt-6 lg:-mt-8">
+                    <HeroTypography
+                      show={!isLoading}
+                      topLineRef={topLineWrapRef}
+                      belowWrapRef={belowTextWrapRef}
+                    />
                   </div>
 
                   {/* Right Column: CLEAN SLEEK FLOATING ASTRONAUT (Slides right past border on scroll) */}

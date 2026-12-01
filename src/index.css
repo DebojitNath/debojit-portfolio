@@ -130,4 +130,17 @@
   animation: flicker 7s linear infinite;
 }
 
+@keyframes textShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.animate-text-shimmer {
+  animation: textShimmer 5s linear infinite;
+}
+
 

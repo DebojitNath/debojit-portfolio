@@ -800,4 +800,6 @@ export default function MurphBedroomSingularity({
   );
 }
 
-// Bedroom model is lazy-loaded only after the black hole reaches full zoom
+// Preload the optimized 4.5MB bedroom GLB so it is ready in memory before the landing page opens
+useGLTF.preload(MODEL_PATH);
+useGLTF.preload(MODEL_PATH);
